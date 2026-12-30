@@ -1,0 +1,16 @@
+{
+  "name": "atlas-lab-core",
+  "main": "src/entry.py",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["python_workers"],
+  // No public address: only the gateway can reach this Worker.
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // The core calls Workers AI itself, as the real Atlas object will.
+  "ai": { "binding": "AI" },
+  "durable_objects": {
+    "bindings": [{ "name": "PERSON", "class_name": "Person" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Person"] }]
+}

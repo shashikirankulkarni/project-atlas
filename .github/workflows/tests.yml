@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install "pydantic>=2.12,<3"
+      - name: Atlas core tests
+        run: cd app/core && python -m unittest discover -s tests -v
+      - name: Lab core tests
+        run: cd atlas-lab/core && python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Lab tests and type check
+        run: cd atlas-lab && npm ci --no-audit --no-fund && npm test
+      - name: Gateway type check
+        run: ln -s ../atlas-lab/node_modules app/node_modules && atlas-lab/node_modules/.bin/tsc -p app/gateway

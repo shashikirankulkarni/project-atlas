@@ -1,0 +1,20 @@
+{
+  "name": "atlas-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Five experiments that decide the Atlas architecture",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "setup": "node lab/setup.mjs",
+    "lab": "node lab/run.mjs",
+    "clean": "node lab/clean.mjs",
+    "test": "node --test test/*.test.mjs && tsc -p gateway"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

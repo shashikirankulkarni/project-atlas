@@ -1,0 +1,9 @@
+[project]
+name = "atlas-lab-core"
+version = "0.1.0"
+description = "Atlas hosting experiment: portable Python core in a Durable Object"
+requires-python = ">=3.13"
+dependencies = ["pydantic"]
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]

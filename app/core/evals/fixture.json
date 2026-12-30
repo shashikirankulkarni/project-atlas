@@ -1,0 +1,14 @@
+{
+  "goals": [
+    {"ref": "p:1", "title": "Run 300 km", "target": 300, "unit": "km", "kind": "number", "deadline": "2027-12-31"},
+    {"ref": "p:2", "title": "Save 1 lakh", "target": 100000, "unit": "rupees", "kind": "number", "deadline": "2027-03-31"},
+    {"ref": "p:3", "title": "Read 24 books", "target": 24, "unit": "books", "kind": "number", "deadline": "2027-12-31"},
+    {"ref": "p:4", "title": "Move abroad", "kind": "milestones", "deadline": "2027-12-31",
+     "milestones": ["Update CV", "Book the IELTS exam", "Apply to 20 companies", "Get a job offer"]},
+    {"ref": "p:5", "title": "Finish the AI course", "kind": "milestones", "deadline": "2027-06-30",
+     "milestones": ["Module 1: Python basics", "Module 2: Statistics", "Build the RAG project"]},
+    {"ref": "p:6", "title": "Study 100 hours", "target": 100, "unit": "hours", "kind": "number", "deadline": "2027-06-30"},
+    {"ref": "p:7", "title": "Pass the cloud certification exam", "kind": "yesno", "deadline": "2027-05-31"}
+  ],
+  "tasks": ["Call the electrician"]
+}

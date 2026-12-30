@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__/
+.venv/
+*.db
+.lab.json
+node_modules/
+results/
+voice-in/
+.public/
+
+# Eval cases drafted from real feedback: personal text, never committed or published
+app/core/evals/private/
+
+voice-in/
+.public/

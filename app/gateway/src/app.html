@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Atlas Goals</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,600,1,0&display=block" rel="stylesheet">
+<style>
+:root{--bg:#FFF7EE;--card:#FFFFFF;--ink:#2B1D12;--muted:#6B5848;--body:#4F3E30;--accent:#B4400B;--btn:#C2410C;--fill:#EA580C;
+  --soft:#FBE9D6;--soft2:#FDE3CF;--tip:#FFE7CC;--line:#F0D7BF;--shadow:0 6px 18px rgba(120,64,20,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Nunito,system-ui,-apple-system,sans-serif;font-weight:600}
+body{min-height:100vh;padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+button,input,textarea,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent);text-decoration:none}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';display:inline-block}
+.wrap{max-width:560px;margin:0 auto;padding:20px 20px 0;display:flex;flex-direction:column;gap:20px}
+h1{margin:0;font-size:26px;line-height:32px;font-weight:900}
+h2{margin:0;font-size:18px;font-weight:900}
+.muted{color:var(--muted);font-size:14px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:12px}
+.col{display:flex;flex-direction:column;gap:4px}
+.grow{flex:1;min-width:0}
+.pill{flex:none;align-self:flex-start;font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px}
+.ok{background:#D9F2E1;color:#14632F}.behind{background:#FDE3CF;color:#9A3412}.done{background:#DCE8FA;color:#1A4C99}.sharedp{background:#DCE8FA;color:#1A4C99}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;background:var(--soft);border-radius:16px}
+.tab{height:42px;border:0;border-radius:12px;font-size:15px;font-weight:800;background:transparent;color:var(--muted)}
+.tab[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(120,64,20,.12)}
+.goal{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--card);border-radius:22px;padding:16px;box-shadow:var(--shadow)}
+.goal .t{font-size:16px;font-weight:800;line-height:21px;overflow-wrap:anywhere}
+.cat{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.tip{display:flex;gap:12px;align-items:flex-start;background:var(--tip);border-radius:18px;padding:14px 16px;color:var(--body);font-size:14px;line-height:20px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:14px 20px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(rgba(255,247,238,0),var(--bg) 22%);display:flex;flex-direction:column;gap:10px;z-index:5}
+.bar>*{max-width:520px;width:100%;margin:0 auto}
+.primary{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border:0;border-radius:18px;background:var(--btn);color:#fff;font-size:17px;font-weight:800;box-shadow:0 8px 20px rgba(194,65,12,.3);width:100%}
+.primary[disabled]{opacity:.5;box-shadow:none}
+.secondary{display:flex;align-items:center;justify-content:center;gap:6px;height:50px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:15px;font-weight:800;flex:1}
+.dashed{flex:1;height:52px;border-radius:16px;border:1.5px dashed #E2B48C;background:none;color:var(--accent);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px}
+.icon-btn{width:44px;height:44px;border-radius:22px;border:0;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(60,30,10,.15);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:16px;border:1.5px solid var(--line);background:#fff;font-size:15px;font-weight:800}
+.chip[aria-pressed=true]{border-color:var(--fill);background:#FFF1E4;color:var(--accent)}
+label.l{font-size:14px;font-weight:800}
+.field{width:100%;padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;font-size:16px;line-height:22px;outline:none}
+.field:focus{border-color:var(--fill);box-shadow:0 0 0 3px rgba(234,88,12,.15)}
+textarea.field{resize:none}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--soft2)}.steps i.on{background:var(--fill)}
+.list{background:#fff;border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.li{width:100%;min-height:56px;display:flex;align-items:center;gap:12px;padding:10px 16px;background:none;border:0;border-bottom:1px solid #F6EADD;text-align:left}
+.li:last-child{border-bottom:0}
+.box{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;border:2px solid #E2C9B0;color:transparent}
+.box.on{background:#15803D;border-color:#15803D;color:#fff}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:#F6D9BD;border:0;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .play{position:absolute;left:50%;top:50%;margin:-18px 0 0 -18px;width:36px;height:36px;border-radius:18px;background:#fff;color:var(--btn);display:flex;align-items:center;justify-content:center}
+.link{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;background:#fff;border-radius:18px;box-shadow:var(--shadow);width:100%;border:0;text-align:left}
+.sq{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.hero{position:relative;height:240px;background:#F6D9BD;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between}
+.sheet-bg{position:fixed;inset:0;background:rgba(43,29,18,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;background:var(--bg);border-radius:30px 30px 0 0;padding:10px 20px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:18px;max-height:92vh;overflow:auto}
+.grab{align-self:center;width:44px;height:5px;border-radius:3px;background:#E2C9B0}
+.round{width:56px;height:56px;border-radius:28px;border:0;display:flex;align-items:center;justify-content:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;font-weight:700;z-index:40;max-width:90vw;text-align:center}
+.empty{text-align:center;padding:30px 10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:10px}
+.skel{height:96px;border-radius:22px;background:linear-gradient(90deg,#FBE9D6,#FFF1E4,#FBE9D6);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.viewer{position:fixed;inset:0;background:#000;z-index:50;display:flex;align-items:center;justify-content:center}
+.viewer img,.viewer video{max-width:100%;max-height:100%}
+.viewer .icon-btn{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" class="wrap" aria-live="polite"></main>
+<div id="layer"></div>
+<input id="file" type="file" accept="image/*,video/*" style="position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0" tabindex="-1">
+<script>
+"use strict";
+const tg = window.Telegram && Telegram.WebApp;
+const $app = document.getElementById("app"), $layer = document.getElementById("layer"), $file = document.getElementById("file");
+const AREAS = [["Career","work"],["Learning","school"],["Health","favorite"],["Money","savings"],["Life","flight_takeoff"],["Reading","menu_book"],["Entertainment","movie"]];
+const CUSTOM_ICONS = ["family_restroom","travel_explore","rocket_launch","self_improvement","home","palette"];
+const PAL = {career:["#1D5FC4","#DCE8FA"],learning:["#EA580C","#FDE3CF"],health:["#15803D","#D9F2E1"],money:["#15803D","#D9F2E1"],
+  life:["#1D5FC4","#DCE8FA"],reading:["#C0266D","#FADCE9"],entertainment:["#7C3AED","#EDE4FD"]};
+const STATUS = {ok:["On track","ok","check_circle"],behind:["Behind","behind","schedule"],done:["Done","done","emoji_events"]};
+let S = {home:null, goal:null, tab:"mine", draft:null, busy:false};
+
+// ---------- helpers ----------
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon = (name, size = 22, extra = "") => `<span class="ms" aria-hidden="true" style="font-size:${size}px;${extra}">${esc(name)}</span>`;
+const pal = (cat) => PAL[String(cat || "").toLowerCase()] || ["#EA580C", "#FDE3CF"];
+const num = (x) => { const v = Number(x) || 0; return Number.isInteger(v) ? v.toLocaleString("en-IN") : v.toLocaleString("en-IN", {maximumFractionDigits: 2}); };
+const nice = (d) => d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"}) : "";
+const haptic = (k) => { try { k === "ok" ? tg.HapticFeedback.notificationOccurred("success") : tg.HapticFeedback.impactOccurred("light"); } catch (e) {} };
+function toast(msg) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+function ring(pct, color, track, size = 64, stroke = 8, label = false) {
+  const r = (size - stroke) / 2 - 2, c = 2 * Math.PI * r, p = Math.max(pct, 3) / 100;
+  return `<svg role="img" aria-label="${pct} percent complete" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="flex:none">
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size/2} ${size/2})"/>
+    ${label ? `<text x="${size/2}" y="${size/2+8}" text-anchor="middle" fill="#2B1D12" font-size="22" font-weight="900" font-family="Nunito,sans-serif">${pct}%</text>` : ""}</svg>`;
+}
+
+async function api(op, payload = {}) {
+  if (!tg || !tg.initData) return {error: "Please open Goals from your Atlas chat in Telegram.", auth: false};
+  try {
+    const res = await fetch("/app/api", {method: "POST", headers: {"content-type": "application/json", "x-init-data": tg.initData},
+      body: JSON.stringify(Object.assign({op}, payload))});
+    const out = await res.json().catch(() => ({error: "Something went wrong. Please try again."}));
+    return out;
+  } catch (e) { return {error: "You seem to be offline. Please try again."}; }
+}
+async function act(op, payload, after) {
+  if (S.busy) return; S.busy = true;
+  const out = await api(op, payload); S.busy = false;
+  if (out.error) { toast(out.error); return null; }
+  if (after) after(out);
+  return out;
+}
+
+// ---------- navigation (Telegram back button) ----------
+let stack = [];
+function go(view, arg, push = true) {
+  if (push && current) stack.push(current);
+  current = {view, arg};
+  window.scrollTo(0, 0);
+  closeSheet();
+  if (tg) stack.length ? tg.BackButton.show() : tg.BackButton.hide();
+  VIEWS[view](arg);
+}
+let current = null;
+function back() {
+  if ($layer.firstChild) return closeSheet();
+  const prev = stack.pop();
+  if (!prev) { tg && tg.close(); return; }
+  current = null; go(prev.view, prev.arg, false);
+}
+
+// ---------- 1. dashboard ----------
+async function viewHome() {
+  $app.className = "wrap";
+  $app.innerHTML = `<div class="skel" style="height:60px"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>`;
+  setBar("");
+  const h = await api("home");
+  if (h.error) return viewError(h);
+  S.home = h;
+  renderHome();
+}
+function greet(hour) { return hour < 12 ? ["Good morning", "wb_sunny"] : hour < 17 ? ["Good afternoon", "light_mode"] : ["Good evening", "wb_twilight"]; }
+function renderHome() {
+  const h = S.home, [hello, sun] = greet(h.hour);
+  $app.className = "wrap";
+  const lists = {mine: h.mine, shared: h.shared, done: h.done};
+  const goals = lists[S.tab] || [];
+  const week = h.week.map((d) => `<div class="col" style="align-items:center;gap:6px">
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">${esc(d.day)}</div>
+      <div style="width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;${d.hit ? "background:#EA580C;color:#fff" : "background:#FBE9D6;color:#B4400B"}${d.today ? ";outline:2px solid #EA580C;outline-offset:2px" : ""}">
+        ${d.hit ? icon("check", 18) : ""}</div></div>`).join("");
+  const empty = S.tab === "shared"
+    ? (h.has_partner ? `Plan something together: a trip, savings, a move.` : `Shared goals start once your partner joins Atlas.`)
+    : S.tab === "done" ? `Finished goals land here, with their memories.` : `No goals yet. Start with one that matters.`;
+  $app.innerHTML = `
+    <header class="row" style="gap:14px">
+      <div style="width:56px;height:56px;border-radius:18px;background:#FFD8A8;color:#B4400B;display:flex;align-items:center;justify-content:center;flex:none">${icon(sun, 32)}</div>
+      <div class="col"><h1>${esc(hello)}, ${esc(h.name)}</h1><div class="muted">${esc(h.summary)}${h.mine.length + h.shared.length ? " this week" : ""}</div></div>
+    </header>
+    <section class="card col" style="gap:12px" aria-label="This week">
+      <div class="row" style="justify-content:space-between"><div style="font-size:15px;font-weight:800">This week</div>
+        ${h.streak ? `<div class="row" style="gap:4px;font-size:14px;font-weight:800;color:var(--accent)">${icon("local_fire_department", 20)}${h.streak}-day streak</div>` : `<div class="muted" style="font-size:13px">Log something today</div>`}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${week}</div>
+    </section>
+    <div class="tabs" role="tablist" aria-label="Goal lists">
+      ${[["mine","Mine",h.mine.length],["shared","Shared",h.shared.length],["done","Done",h.done.length]].map(([k, l, n]) =>
+        `<button class="tab" role="tab" aria-selected="${S.tab === k}" data-act="tab" data-k="${k}">${l}${n ? ` · ${n}` : ""}</button>`).join("")}
+    </div>
+    <section class="col" style="gap:12px">
+      ${goals.length ? goals.map(goalCard).join("") : `<div class="empty">${icon(S.tab === "done" ? "emoji_events" : "flag", 40, "color:#E2B48C")}<div>${esc(empty)}</div></div>`}
+    </section>
+    ${h.tip ? `<div class="tip">${icon("tips_and_updates", 26, "color:#B4400B")}<div>Atlas: ${esc(h.tip)}</div></div>` : ""}`;
+  setBar(`<button class="primary" data-act="new">${icon("add")}New goal</button>`);
+}
+function goalCard(g) {
+  const [c, t] = pal(g.category), st = STATUS[g.status] || STATUS.ok;
+  return `<button class="goal" data-act="open" data-ref="${esc(g.ref)}">
+    ${ring(g.pct, c, t)}
+    <div class="col grow">
+      <div class="cat">${icon(g.icon, 18, "color:" + c)}${esc(g.shared ? "Shared" + (S.home.partner ? " with " + S.home.partner : "") : (g.category || "Goal"))}</div>
+      <div class="t">${esc(g.title)}</div>
+      <div style="font-size:13px;color:var(--body)">${esc(g.progress)} · ${g.pct}%</div>
+    </div>
+    <span class="pill ${st[1]}">${st[0]}</span></button>`;
+}
+
+// ---------- 2. goal detail ----------
+async function viewGoal(ref) {
+  $app.className = "wrap";
+  $app.innerHTML = `<div class="skel" style="height:220px"></div><div class="skel"></div><div class="skel"></div>`;
+  setBar("");
+  const g = await api("goal", {ref});
+  if (g.error) return viewError(g);
+  S.goal = g; renderGoal();
+}
+function renderGoal() {
+  const g = S.goal, [c, t] = pal(g.category), st = STATUS[g.status] || STATUS.ok;
+  const months = g.months || [], peak = Math.max(1, ...months.map((m) => g.kind === "number" ? m.amount : m.milestones));
+  const best = months.reduce((a, m) => ((g.kind === "number" ? m.amount : m.milestones) > (g.kind === "number" ? a.amount : a.milestones) ? m : a), months[0] || {});
+  const bestVal = best && (g.kind === "number" ? best.amount : best.milestones);
+  const doneCount = g.milestones.filter((m) => m.done).length;
+  const stat = (k, v, col) => `<div class="col" style="gap:2px"><span style="font-size:12px;color:var(--muted);font-weight:700">${k}</span><span style="font-size:18px;font-weight:900${col ? ";color:" + col : ""}">${esc(v)}</span></div>`;
+  $app.className = "";
+  $app.innerHTML = `
+    <div class="hero">${g.cover_url ? `<img src="${esc(g.cover_url)}" alt="">` : icon(g.icon, 72, "color:" + c + ";opacity:.55")}
+      <div class="top"><span></span><button class="icon-btn" aria-label="Edit goal" data-act="edit">${icon("edit")}</button></div></div>
+    <div class="wrap" style="margin-top:-28px;position:relative;background:var(--bg);border-radius:28px 28px 0 0;padding-top:22px">
+      <div class="col" style="gap:10px">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="pill ${st[1]}">${icon(st[2], 16)}${st[0]}</span>
+          ${g.shared ? `<span class="pill sharedp">${icon("group", 16)}Shared${S.home && S.home.partner ? " with " + esc(S.home.partner) : ""}</span>` : g.category ? `<span class="pill" style="background:${t};color:${c}">${icon(g.icon, 16)}${esc(g.category)}</span>` : ""}
+        </div>
+        <h1 style="font-size:28px;line-height:34px">${esc(g.title)}</h1>
+        ${g.description ? `<p style="margin:0;font-size:15px;line-height:22px;color:var(--body)">${esc(g.description)}</p>` : ""}
+      </div>
+      <div class="card row" style="gap:16px">
+        ${ring(g.pct, c, t, 96, 11, true)}
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1">
+          ${g.kind === "milestones" ? stat("Milestones", `${doneCount} of ${g.milestones.length}`) : g.kind === "number" ? stat("Progress", g.progress) : stat("Status", g.progress)}
+          ${stat("Deadline", g.deadline ? nice(g.deadline).replace(/ \d{4}$/, "") : "None")}
+          ${stat("Status", st[0], g.status === "behind" ? "#9A3412" : "#14632F")}
+          ${stat("Days left", g.days_left == null ? "–" : String(g.days_left))}
+        </div>
+      </div>
+      ${g.kind === "milestones" ? `
+      <section class="col" style="gap:10px" aria-labelledby="ms-h">
+        <div class="row" style="justify-content:space-between"><h2 id="ms-h">Milestones</h2><button class="tab" style="height:44px;color:var(--accent)" data-act="ms-add">Add</button></div>
+        <div class="list">${g.milestones.length ? g.milestones.map((m) => `
+          <button class="li" data-act="ms" data-id="${m.id}" aria-pressed="${m.done}">
+            <span class="box ${m.done ? "on" : ""}">${icon("check", 18)}</span>
+            <span class="col grow" style="gap:2px"><span style="font-size:15px;font-weight:800;${m.done ? "color:var(--muted);text-decoration:line-through" : ""}">${esc(m.title)}</span>
+            ${m.when ? `<span style="font-size:12px;color:var(--muted)">${m.done ? "Done " : "By "}${esc(nice(m.when))}</span>` : ""}</span></button>`).join("")
+          : `<div class="li muted">Break the goal into steps you can tick off.</div>`}</div>
+      </section>` : ""}
+      <section class="col" style="gap:10px" aria-labelledby="pr-h">
+        <h2 id="pr-h">Progress by month</h2>
+        <div class="card col" style="gap:10px">
+          <div aria-hidden="true" style="display:flex;align-items:flex-end;gap:10px;height:110px">
+            ${months.map((m) => { const v = g.kind === "number" ? m.amount : m.milestones, hpx = Math.max(6, Math.round(90 * v / peak));
+              return `<div class="col" style="flex:1;align-items:center;gap:6px"><div style="width:100%;max-width:34px;height:${hpx}px;border-radius:8px;background:${v ? c : t}"></div><span style="font-size:12px;color:var(--muted);font-weight:700">${esc(m.label)}</span></div>`; }).join("")}
+          </div>
+          <div style="font-size:13px;color:var(--body)">${bestVal ? `Best month: ${esc(best.label)}, ${g.kind === "number" ? num(bestVal) + (g.unit ? " " + esc(g.unit) : "") : bestVal + " milestone" + (bestVal > 1 ? "s" : "")}.` : "Your progress shows up here as you log it."}</div>
+        </div>
+      </section>
+      <section class="col" style="gap:10px" aria-labelledby="md-h">
+        <div class="row" style="justify-content:space-between"><h2 id="md-h">Photos and videos</h2><label for="file" class="tab" style="height:44px;color:var(--accent);display:flex;align-items:center;padding:0 6px;cursor:pointer" data-act="pick">Add</label></div>
+        ${g.media.length ? `<div class="grid3">${g.media.map((m) => `<button class="tile" data-act="view" data-id="${m.id}" aria-label="Open ${m.kind}">
+            ${m.kind === "photo" ? `<img src="${esc(m.url)}" alt="" loading="lazy">` : `<span class="play">${icon("play_arrow")}</span>`}</button>`).join("")}</div>`
+          : `<label for="file" class="dashed" style="flex:none;cursor:pointer" data-act="pick">${icon("add_a_photo")}Add a photo or video</label>`}
+      </section>
+      <section class="col" style="gap:10px" aria-labelledby="ln-h">
+        <div class="row" style="justify-content:space-between"><h2 id="ln-h">Links</h2><button class="tab" style="height:44px;color:var(--accent)" data-act="link-add">Add</button></div>
+        ${g.links.length ? g.links.map((l) => `<button class="link" data-act="link" data-url="${esc(l.url)}">
+            <span class="sq" style="background:#FDE3CF;color:#B4400B">${icon("link")}</span>
+            <span class="col grow" style="gap:2px"><span style="font-size:15px;font-weight:800;overflow-wrap:anywhere">${esc(l.title)}</span><span style="font-size:12px;color:var(--muted);overflow-wrap:anywhere">${esc(l.url.replace(/^https?:\/\//, "").slice(0, 60))}</span></span>
+            ${icon("open_in_new", 20, "color:#6B5848")}</button>`).join("") : `<div class="muted">Save the pages that help: a course, a visa page, a plan.</div>`}
+      </section>
+      ${g.activity.length ? `<section class="col" style="gap:10px" aria-labelledby="ac-h"><h2 id="ac-h">Recent</h2><div class="list">
+        ${g.activity.map((a) => `<div class="li" style="min-height:48px"><span class="sq" style="width:32px;height:32px;border-radius:10px;background:${t};color:${c}">${icon(a.what === "milestone" ? "flag" : a.what === "media" ? "photo_camera" : "trending_up", 18)}</span>
+          <span class="col grow" style="gap:1px"><span style="font-size:14px;font-weight:800">${esc(a.who)} ${a.what === "milestone" ? "finished “" + esc(a.note) + "”" : a.what === "media" ? "added a " + esc(a.note) : a.amount ? "logged " + num(a.amount) + (g.unit ? " " + esc(g.unit) : "") : "added a note"}</span>
+          ${a.what === "progress" && a.note ? `<span style="font-size:13px;color:var(--body)">${esc(a.note)}</span>` : ""}
+          <span style="font-size:12px;color:var(--muted)">${esc(nice(a.at.slice(0, 10)))}</span></span></div>`).join("")}</div></section>` : ""}
+    </div>`;
+  const label = g.status === "done" ? "" : g.kind === "number" ? `${icon("add_circle")}Log progress` : g.kind === "yesno" ? `${icon("task_alt")}Mark as done` : `${icon("add_a_photo")}Add a photo`;
+  setBar(!label ? "" : g.kind === "milestones" ? `<label for="file" class="primary" style="cursor:pointer" data-act="pick">${label}</label>`
+    : `<button class="primary" data-act="${g.kind === "number" ? "log" : "yes"}">${label}</button>`);
+}
+
+// ---------- 3. log progress sheet ----------
+function sheetLog() {
+  const g = S.goal, [c, t] = pal(g.category);
+  const money = /^(rupees|rs|inr|₹)$/i.test(g.unit), steps = money ? [500, 1000, 5000, 10000] : (g.target >= 500 ? [5, 10, 25, 50] : [1, 2, 5, 10]);
+  let amount = steps[0], day = "today";
+  const draw = () => {
+    const total = g.current + amount, pct = g.target ? Math.min(100, Math.round(100 * total / g.target)) : 0;
+    sheet(`<div class="row" style="justify-content:space-between">
+        <div class="row"><span class="sq" style="width:48px;height:48px;border-radius:16px;background:${t};color:${c}">${icon(g.icon, 28)}</span>
+          <div class="col" style="gap:2px"><h1 id="sh-h" style="font-size:22px">Log progress</h1><div class="muted" style="font-weight:700">${esc(g.title)} · ${esc(g.progress)}</div></div></div>
+        <button class="icon-btn" style="box-shadow:none;background:var(--soft)" aria-label="Close" data-act="close">${icon("close")}</button></div>
+      <div class="card col" style="align-items:center;gap:16px;padding:20px">
+        <div class="muted" style="font-weight:700">How much${g.unit ? " (" + esc(g.unit) + ")" : ""}?</div>
+        <div class="row" style="gap:18px">
+          <button class="round" style="background:var(--soft);color:var(--accent)" aria-label="Less" data-act="amt" data-d="-1">${icon("remove", 28)}</button>
+          <input id="amt" inputmode="decimal" class="field" aria-label="Amount" value="${amount}" style="width:130px;text-align:center;font-size:40px;font-weight:900;border:0;background:transparent;padding:4px">
+          <button class="round" style="background:var(--btn);color:#fff" aria-label="More" data-act="amt" data-d="1">${icon("add", 28)}</button>
+        </div>
+        <div class="chips" style="justify-content:center">${steps.map((s) => `<button class="chip" style="min-height:40px;border-radius:999px" data-act="amt-set" data-v="${s}">${money ? "₹" : "+"}${num(s)}</button>`).join("")}</div>
+        ${g.target ? `<div class="col" style="width:100%;gap:6px"><div style="height:10px;border-radius:5px;background:${t};overflow:hidden"><div style="height:100%;width:${pct}%;background:${c};border-radius:5px"></div></div>
+          <div class="row" style="justify-content:space-between;font-size:13px;font-weight:700;color:var(--body)"><span>${money ? "₹" + num(total) : num(total)} of ${money ? "₹" + num(g.target) : num(g.target) + " " + esc(g.unit)}</span><span>${pct}%</span></div></div>` : ""}
+      </div>
+      <div class="col" style="gap:8px"><label class="l" for="note">Note <span class="muted" style="font-weight:600">(optional)</span></label>
+        <textarea id="note" class="field" rows="2" maxlength="300" placeholder="How did it go?"></textarea></div>
+      <button class="primary" data-act="log-save">${icon("check")}Save</button>
+      <div class="muted" style="text-align:center;font-size:13px">Or just tell Atlas in chat: “ran 5 km today”.</div>`);
+  };
+  draw();
+  $layer.onclick = async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) { if (e.target.classList.contains("sheet-bg")) closeSheet(); return; }
+    const a = b.dataset.act, keepNote = (document.getElementById("note") || {}).value || "";
+    amount = Number(document.getElementById("amt").value) || 0;
+    if (a === "close") return closeSheet();
+    if (a === "amt") { amount = Math.max(0, +(amount + Number(b.dataset.d) * (steps[0])).toFixed(2)); draw(); document.getElementById("note").value = keepNote; haptic(); }
+    if (a === "amt-set") { amount = Number(b.dataset.v); draw(); document.getElementById("note").value = keepNote; haptic(); }
+    if (a === "log-save") {
+      if (!amount && !keepNote.trim()) return toast("Add an amount or a note.");
+      b.disabled = true;
+      const out = await act("log", {ref: g.ref, amount, note: keepNote});
+      b.disabled = false;
+      if (out) afterChange(out, amount ? `Logged ${num(amount)}${g.unit ? " " + g.unit : ""}` : "Note saved");
+    }
+  };
+}
+function afterChange(out, msg) {
+  closeSheet(); haptic("ok");
+  S.goal = out.goal;
+  if (out.achieved) return go("done", out);
+  renderGoal(); if (msg) toast(msg);
+}
+
+// ---------- 4. new goal (4 steps) ----------
+function newDraft() { return {step: 1, category: "", icon: "", custom: false, title: "", description: "", deadline: "", kind: "number", target: "", unit: "",
+  milestones: [], links: [], files: [], shared: false, checkin: "auto", plan_days: [], plan_time: ""}; }
+const DAYS = [["mon","M"],["tue","T"],["wed","W"],["thu","T"],["fri","F"],["sat","S"],["sun","S"]];
+const CHECKINS = [["auto","Atlas decides"],["daily","Daily"],["few_days","Every few days"],["weekly","Weekly"],["when_behind","Only when behind"]];
+function planPicker(days, time, prefix) {
+  return `<div class="col" style="gap:8px"><span class="l">When will you work on it? <span class="muted" style="font-weight:600">(Atlas reminds you then)</span></span>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">${DAYS.map(([k, l]) => `<button class="chip" style="min-height:44px;padding:0;justify-content:center" aria-label="${k}" aria-pressed="${days.includes(k)}" data-act="${prefix}pday" data-k="${k}">${l}</button>`).join("")}</div>
+    <input id="${prefix}ptime" class="field" type="time" value="${esc(time)}" aria-label="Time"></div>`;
+}
+function fromDraft(x) {  // a draft from chat or the planner, as the form's state
+  return Object.assign(newDraft(), {step: 2, category: x.category || "", icon: x.icon || "", custom: !AREAS.some(([n]) => n === x.category),
+    title: x.title || "", description: x.description || "", deadline: x.deadline || "", kind: x.kind || "number",
+    target: x.target ? String(x.target) : "", unit: x.unit || "", milestones: (x.milestones || []).map((m) => ({title: m.title, due: m.due || ""})),
+    shared: !!x.shared, checkin: x.checkin || "auto", plan_days: (x.plan_days || "").split(",").filter(Boolean), plan_time: x.plan_time || ""});
+}
+function viewNew() { S.draft = newDraft(); renderNew(); }
+function renderNew() {
+  const d = S.draft, step = d.step;
+  const hdr = `<div class="col" style="gap:12px"><div class="steps" aria-label="Step ${step} of 4">${[1,2,3,4].map((i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
+    <div class="muted" style="font-weight:800">Step ${step} of 4</div></div>`;
+  let body = "", ok = true;
+  if (step === 1) {
+    body = `<h1>What area is this goal in?</h1>
+      <div class="chips">${AREAS.map(([n, ic]) => `<button class="chip" aria-pressed="${!d.custom && d.category === n}" data-act="area" data-n="${n}" data-i="${ic}">${icon(ic, 22, "color:" + pal(n)[0])}${n}</button>`).join("")}
+        <button class="chip" aria-pressed="${d.custom}" data-act="custom">${icon("add", 22)}Custom</button></div>
+      ${d.custom ? `<div class="col" style="gap:10px"><label class="l" for="cname">Name your area</label>
+        <input id="cname" class="field" maxlength="24" placeholder="e.g. Family, Travel, Home" value="${esc(d.category)}">
+        <div class="muted" style="font-weight:700">Pick an icon</div>
+        <div class="chips">${CUSTOM_ICONS.map((ic) => `<button class="chip" style="width:52px;justify-content:center;padding:0" aria-label="${ic.replace(/_/g, " ")}" aria-pressed="${d.icon === ic}" data-act="cicon" data-i="${ic}">${icon(ic, 24)}</button>`).join("")}</div></div>` : ""}`;
+    ok = !!d.category.trim();
+  } else if (step === 2) {
+    body = `<h1>Describe your goal</h1>
+      <div class="col" style="gap:8px"><label class="l" for="title">Goal</label><input id="title" class="field" maxlength="120" placeholder="e.g. Land a Senior AI Engineer role" value="${esc(d.title)}"></div>
+      <div class="col" style="gap:8px"><label class="l" for="desc">Why it matters <span class="muted" style="font-weight:600">(optional)</span></label>
+        <textarea id="desc" class="field" rows="3" maxlength="500" placeholder="Atlas uses this to keep you going when it gets hard.">${esc(d.description)}</textarea></div>
+      <div class="col" style="gap:8px"><label class="l" for="deadline">Deadline <span class="muted" style="font-weight:600">(optional)</span></label>
+        <input id="deadline" class="field" type="date" value="${esc(d.deadline)}"></div>`;
+    ok = !!d.title.trim();
+  } else if (step === 3) {
+    const kinds = [["number", "tag", "A number", "Run 300 km, save ₹1.5 lakh"], ["milestones", "checklist", "Milestones", "Steps to tick off one by one"], ["yesno", "task_alt", "Done or not", "One thing that happens once"]];
+    body = `<h1>How will you measure it?</h1>
+      <div class="col" style="gap:10px">${kinds.map(([k, ic, n, s]) => `<button class="chip" style="min-height:64px;justify-content:flex-start" aria-pressed="${d.kind === k}" data-act="kind" data-k="${k}">
+        ${icon(ic, 26)}<span class="col" style="gap:2px;text-align:left"><span>${n}</span><span class="muted" style="font-size:13px;font-weight:600">${s}</span></span></button>`).join("")}</div>
+      ${d.kind === "number" ? `<div class="row" style="gap:10px"><div class="col grow" style="gap:8px"><label class="l" for="target">Target</label><input id="target" class="field" inputmode="decimal" placeholder="300" value="${esc(d.target)}"></div>
+        <div class="col grow" style="gap:8px"><label class="l" for="unit">Unit</label><input id="unit" class="field" maxlength="20" placeholder="km, books, rupees" value="${esc(d.unit)}"></div></div>` : ""}
+      ${d.kind === "milestones" ? `<div class="col" style="gap:8px"><span class="l">Milestones</span>
+        <button class="dashed" style="flex:none" data-act="suggest">${icon("auto_awesome")}${d.milestones.length ? "Suggest different milestones" : "Suggest milestones"}</button>
+        <div class="list">${d.milestones.map((m, i) => `<div class="li"><span class="box">${icon("check", 18)}</span><span class="col grow" style="gap:2px"><span style="font-weight:800">${esc(m.title)}</span>
+          ${m.due ? `<span style="font-size:12px;color:var(--muted)">By ${esc(nice(m.due))}</span>` : ""}</span>
+          <button class="icon-btn" style="box-shadow:none;width:40px;height:40px" aria-label="Remove ${esc(m.title)}" data-act="ms-del" data-i="${i}">${icon("close", 20)}</button></div>`).join("")}
+          <div class="li"><input id="ms" class="field" style="border:0;padding:6px 0" maxlength="120" placeholder="Add a step, then press Add"><button class="tab" style="color:var(--accent)" data-act="ms-push">Add</button></div></div></div>` : ""}`;
+    ok = d.kind !== "number" || Number(d.target) > 0;
+  } else {
+    const partner = S.home && S.home.has_partner;
+    body = `<h1>Make it yours</h1>
+      <div class="col" style="gap:8px"><span class="l">Photos and videos <span class="muted" style="font-weight:600">(optional)</span></span>
+        ${d.files.length ? `<div class="grid3">${d.files.map((f, i) => `<button class="tile" aria-label="Remove file" data-act="file-del" data-i="${i}">${f.preview ? `<img src="${f.preview}" alt="">` : `<span class="play">${icon("movie")}</span>`}<span class="sr">Remove</span></button>`).join("")}</div>` : ""}
+        <label for="file" class="dashed" style="flex:none;cursor:pointer" data-act="pick-new">${icon("add_a_photo")}Add a photo or video</label>
+        ${d.shared ? `<div class="muted" style="font-size:13px">Photos for a shared goal can be added once ${esc(S.home.partner || "your partner")} says yes.</div>` : ""}</div>
+      <div class="col" style="gap:8px"><label class="l" for="url">Links <span class="muted" style="font-weight:600">(optional)</span></label>
+        ${d.links.map((u, i) => `<div class="link"><span class="sq" style="background:#FDE3CF;color:#B4400B">${icon("link")}</span><span class="grow" style="font-size:14px;overflow-wrap:anywhere">${esc(u)}</span>
+          <button class="icon-btn" style="box-shadow:none;width:40px;height:40px" aria-label="Remove link" data-act="link-del-new" data-i="${i}">${icon("close", 20)}</button></div>`).join("")}
+        <div class="row"><input id="url" class="field" inputmode="url" placeholder="https://" maxlength="400"><button class="secondary" style="flex:none;padding:0 16px" data-act="link-push">Add</button></div></div>
+      ${planPicker(d.plan_days, d.plan_time, "")}
+      <div class="col" style="gap:8px"><span class="l">Atlas checks in</span><div class="chips">
+        ${CHECKINS.map(([k, n]) => `<button class="chip" aria-pressed="${d.checkin === k}" data-act="checkin" data-k="${k}">${n}</button>`).join("")}</div></div>
+      ${partner ? `<button class="chip" style="min-height:64px;justify-content:flex-start" aria-pressed="${d.shared}" data-act="share">${icon("group", 26)}
+        <span class="col" style="gap:2px;text-align:left"><span>Share with ${esc(S.home.partner || "your partner")}</span><span class="muted" style="font-size:13px;font-weight:600">They'll be asked to approve it first</span></span></button>` : ""}`;
+  }
+  $app.className = "wrap";
+  $app.innerHTML = hdr + body;
+  setBar(`<div class="row" style="gap:10px">${step > 1 ? `<button class="secondary" style="flex:none;width:110px;height:56px" data-act="prev">Back</button>` : ""}
+    <button class="primary" data-act="${step < 4 ? "next" : "create"}" ${ok ? "" : "disabled"}>${step < 4 ? "Continue" : (d.shared ? icon("send") + "Send for approval" : icon("flag") + "Create goal")}</button></div>`);
+  $app.oninput = (e) => {
+    const id = e.target.id, v = e.target.value;
+    if (id === "cname") d.category = v; if (id === "title") d.title = v; if (id === "desc") d.description = v; if (id === "deadline") d.deadline = v;
+    if (id === "target") d.target = v; if (id === "unit") d.unit = v; if (id === "ptime") d.plan_time = v;
+    const btn = document.querySelector('[data-act="next"]');
+    if (btn) btn.disabled = !(step === 1 ? d.category.trim() : step === 2 ? d.title.trim() : step === 3 ? (d.kind !== "number" || Number(d.target) > 0) : true);
+  };
+  $app.onkeydown = (e) => { if (e.key === "Enter" && e.target.id === "ms") { e.preventDefault(); pushMilestone(); } if (e.key === "Enter" && e.target.id === "url") { e.preventDefault(); pushLink(); } };
+}
+function pushMilestone() { const el = document.getElementById("ms"), v = el.value.trim(); if (!v) return; if (S.draft.milestones.length >= 30) return toast("Up to 30 milestones."); S.draft.milestones.push({title: v, due: ""}); renderNew(); document.getElementById("ms").focus(); }
+async function suggestMilestones(b) {
+  const d = S.draft;
+  if (!d.title.trim()) return toast("Name the goal first.");
+  b.disabled = true; b.textContent = "Thinking…";
+  const out = await act("suggest", {title: d.title, description: d.description, deadline: d.deadline, kind: d.kind,
+    target: d.kind === "number" ? d.target : "", unit: d.kind === "number" ? d.unit : "",
+    avoid: d.milestones.map((m) => m.title)});
+  if (out && out.draft) {
+    const x = out.draft;
+    d.milestones = (x.milestones || []).map((m) => ({title: m.title, due: m.due || ""}));
+    if (!d.deadline && x.deadline) d.deadline = x.deadline;
+    if (!d.plan_days.length && x.plan_days) { d.plan_days = x.plan_days.split(",").filter(Boolean); d.plan_time = x.plan_time || ""; }
+    if (!d.milestones.length) toast("No steps suggested for this one. Add your own below.");
+    else haptic("ok");
+  }
+  renderNew();
+}
+function pushLink() { const el = document.getElementById("url"); let v = el.value.trim(); if (!v) return; if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+  try { const u = new URL(v); if (!/^https?:$/.test(u.protocol) || !u.hostname.includes(".")) throw 0; } catch (e) { return toast("That link doesn't look right."); }
+  if (S.draft.links.length >= 12) return toast("Up to 12 links."); S.draft.links.push(v); renderNew(); }
+async function createGoal() {
+  const d = S.draft;
+  const payload = {title: d.title, description: d.description, category: d.category.trim(), icon: d.icon, deadline: d.deadline, kind: d.kind,
+    target: d.kind === "number" ? Number(d.target) : 0, unit: d.unit, milestones: d.kind === "milestones" ? d.milestones : [], links: d.links, shared: d.shared, checkin: d.checkin,
+    plan_days: d.plan_time ? d.plan_days.join(",") : "", plan_time: d.plan_days.length ? d.plan_time : ""};
+  const btn = document.querySelector('[data-act="create"]'); if (btn) { btn.disabled = true; btn.textContent = "Saving…"; }
+  const out = await act("create", payload);
+  if (!out) { if (btn) btn.disabled = false; return renderNew(); }
+  haptic("ok");
+  if (out.pending) { stack = []; go("approval", out.message, false); return; }
+  let failed = 0;
+  for (const f of d.files) { if (!(await upload(out.ref, f.file, true))) failed++; }
+  S.home = null; stack = [{view: "home"}]; current = null;
+  go("goal", out.ref, false);
+  setTimeout(() => toast(failed ? `Goal created, but ${failed} file${failed > 1 ? "s" : ""} didn't upload. Tap Add to try again.` : "Goal created"), 400);
+}
+
+// ---------- 5. sent for approval ----------
+function viewApproval(message) {
+  $app.className = "wrap";
+  $app.innerHTML = `<div class="empty" style="padding-top:60px;gap:16px">
+    <div style="width:140px;height:140px;border-radius:70px;background:#DCE8FA;display:flex;align-items:center;justify-content:center">${icon("send", 64, "color:#1A4C99")}</div>
+    <h1>${esc(message)}</h1><p style="margin:0;color:var(--body);font-size:16px;line-height:23px">It starts as soon as they say yes in their Atlas chat. You'll get a message.</p></div>`;
+  setBar(`<button class="primary" data-act="home">Back to goals</button>`);
+}
+
+// ---------- 6. goal achieved ----------
+function viewDone(out) {
+  const g = out.goal, s = out.stats || {}, photos = g.media.filter((m) => m.kind === "photo").slice(0, 6);
+  const confetti = [["40px","30px","#EA580C",14,20],["calc(100% - 64px)","16px","#1D5FC4",12,0],["70px","190px","#15803D",10,-25],["calc(100% - 52px)","160px","#F2B86B",16,40],["calc(100% - 110px)","230px","#C0266D",10,0]]
+    .map(([l, tp, c, z, r]) => `<div aria-hidden="true" style="position:absolute;left:${l};top:${tp};width:${z}px;height:${z}px;border-radius:4px;background:${c};transform:rotate(${r}deg)"></div>`).join("");
+  $app.className = "wrap";
+  $app.innerHTML = `<div style="position:relative;padding-top:20px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">${confetti}
+      <div style="width:168px;height:168px;border-radius:84px;background:#FFD8A8;display:flex;align-items:center;justify-content:center">
+        <div style="width:124px;height:124px;border-radius:62px;background:#EA580C;color:#fff;display:flex;align-items:center;justify-content:center">${icon("emoji_events", 72)}</div></div>
+      <div class="col" style="gap:8px"><div style="font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.08em;text-transform:uppercase">Goal achieved</div>
+        <h1 style="font-size:32px;line-height:38px">${esc(g.title)}</h1>
+        <p style="margin:0;font-size:16px;line-height:23px;color:var(--body)">${g.days_left ? `${g.days_left} days before your deadline, ${esc((S.home && S.home.name) || "")}. ` : ""}You chose to show up for this, and you did it.</p></div></div>
+    <div class="grid3">
+      ${[["calendar_month", "#B4400B", s.days || 1, "days"], [g.icon, "#15803D", g.kind === "number" ? num(g.current) : g.milestones.length, g.kind === "number" ? (g.unit || "done") : "milestones"], ["photo_library", "#C0266D", g.media.length, "memories"]]
+        .map(([ic, c, v, l]) => `<div class="card col" style="align-items:center;gap:4px;padding:14px 10px">${icon(ic, 26, "color:" + c)}<span style="font-size:20px;font-weight:900">${esc(v)}</span><span class="muted" style="font-size:12px;font-weight:700">${esc(l)}</span></div>`).join("")}</div>
+    ${photos.length ? `<div class="card col" style="gap:12px"><div style="font-size:15px;font-weight:900">Memories from this goal</div><div class="grid3">${photos.map((m) => `<div class="tile"><img src="${esc(m.url)}" alt=""></div>`).join("")}</div></div>` : ""}
+    <div class="tip">${icon("tips_and_updates", 26, "color:#B4400B")}<div>Atlas: ready for the next one? A stretch goal that builds on this keeps the momentum.</div></div>`;
+  setBar(`<button class="primary" data-act="new">${icon("flag")}Set the next goal</button><button class="secondary" style="flex:none" data-act="home">Back to goals</button>`);
+}
+
+// ---------- edit ----------
+function viewEdit() {
+  const g = S.goal;
+  $app.className = "wrap";
+  $app.innerHTML = `<h1>Edit goal</h1>
+    <div class="col" style="gap:8px"><label class="l" for="e-title">Goal</label><input id="e-title" class="field" maxlength="120" value="${esc(g.title)}" ${g.shared ? "disabled" : ""}></div>
+    <div class="col" style="gap:8px"><label class="l" for="e-desc">Why it matters</label><textarea id="e-desc" class="field" rows="3" maxlength="500">${esc(g.description)}</textarea></div>
+    <div class="col" style="gap:8px"><label class="l" for="e-deadline">Deadline</label><input id="e-deadline" class="field" type="date" value="${esc(g.deadline)}"></div>
+    ${g.kind === "number" && !g.shared ? `<div class="row" style="gap:10px"><div class="col grow" style="gap:8px"><label class="l" for="e-target">Target</label><input id="e-target" class="field" inputmode="decimal" value="${esc(g.target)}"></div>
+      <div class="col grow" style="gap:8px"><label class="l" for="e-unit">Unit</label><input id="e-unit" class="field" maxlength="20" value="${esc(g.unit)}"></div></div>` : ""}
+    ${planPicker(g.plan_days_list || (g.plan_days || "").split(",").filter(Boolean), g.plan_time || "", "e-")}
+    <div class="col" style="gap:8px"><span class="l">Atlas checks in</span><div class="chips">
+      ${CHECKINS.map(([k, n]) => `<button class="chip" aria-pressed="${g.checkin === k}" data-act="e-checkin" data-k="${k}">${n}</button>`).join("")}</div></div>
+    ${g.media.length ? `<div class="col" style="gap:8px"><span class="l">Photos and videos</span><div class="muted" style="font-size:13px">Tap one to make it the cover, or remove it.</div>
+      <div class="grid3">${g.media.map((m) => `<button class="tile" data-act="e-media" data-id="${m.id}" aria-label="Photo options" style="${g.cover === m.id ? "outline:3px solid #EA580C;outline-offset:2px" : ""}">${m.kind === "photo" ? `<img src="${esc(m.url)}" alt="">` : `<span class="play">${icon("play_arrow")}</span>`}</button>`).join("")}</div></div>` : ""}
+    ${g.links.length ? `<div class="col" style="gap:8px"><span class="l">Links</span>${g.links.map((l) => `<div class="link"><span class="grow" style="font-size:14px;overflow-wrap:anywhere">${esc(l.title)}</span>
+      <button class="icon-btn" style="box-shadow:none;width:40px;height:40px" aria-label="Remove link" data-act="e-link-del" data-id="${l.id}">${icon("delete", 20)}</button></div>`).join("")}</div>` : ""}
+    ${g.kind === "milestones" ? `<div class="col" style="gap:8px"><span class="l">Milestones</span><div class="list">${g.milestones.map((m) => `<div class="li"><span class="grow" style="font-weight:800">${esc(m.title)}</span>
+      <button class="icon-btn" style="box-shadow:none;width:40px;height:40px" aria-label="Remove milestone" data-act="e-ms-del" data-id="${m.id}">${icon("delete", 20)}</button></div>`).join("")}</div></div>` : ""}
+    ${g.status === "done" ? `<button class="secondary" style="flex:none" data-act="reopen">${icon("replay", 20)}Reopen goal</button>` : `<button class="secondary" style="flex:none" data-act="complete">${icon("task_alt", 20)}Mark as achieved</button>`}
+    <button class="secondary" style="flex:none;color:#9A3412" data-act="delete">${icon("delete", 20)}${g.shared ? "Remove shared goal" : "Delete goal"}</button>`;
+  $app.oninput = null; $app.onkeydown = null;
+  setBar(`<button class="primary" data-act="e-save">${icon("check")}Save changes</button>`);
+}
+
+// ---------- uploads and media ----------
+let pickFor = null;
+// The picker is opened by a <label for="file">, which the iPhone web view always allows; this only records what it is for.
+function pick(mode) { pickFor = mode; $file.value = ""; }
+const report = (code) => { api("client_log", {code}); };
+function kindOf(f) {
+  if (/^image\//.test(f.type) || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name || "")) return "image";
+  if (/^video\//.test(f.type) || /\.(mov|mp4|m4v|3gp|webm)$/i.test(f.name || "")) return "video";
+  return "";
+}
+$file.addEventListener("change", async () => {
+  const f = $file.files && $file.files[0]; if (!f) return;
+  const kind = kindOf(f);
+  if (!kind) { report("type:" + (f.type || "none")); return toast("Photos and videos only."); }
+  if (kind === "video" && f.size > 15 * 1024 * 1024) return toast("Videos up to 15 MB here. Send longer ones in the Atlas chat and pick the goal.");
+  if (pickFor === "new") {
+    S.draft.files.push({file: f, kind, preview: kind === "image" ? URL.createObjectURL(f) : ""}); return renderNew();
+  }
+  if (!S.goal) return;
+  await upload(S.goal.ref, f);
+});
+async function shrink(file) {
+  if (kindOf(file) !== "image") return file;
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), cv = document.createElement("canvas");
+    cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    const b = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.86));
+    return b && b.size ? b : file;
+  } catch (e) { report("shrink"); return file; }
+}
+const readB64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+async function upload(ref, file, quiet) {
+  const t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = "Uploading…"; document.body.appendChild(t);
+  let stage = "shrink";
+  try {
+    const blob = await shrink(file);
+    if (blob.size > 15 * 1024 * 1024) { t.remove(); return toast("That file is over 15 MB. Send it in the Atlas chat and pick the goal."); }
+    stage = "read";
+    const data = await readB64(blob);
+    stage = "send";
+    const mime = kindOf(file) === "video" ? (file.type || "video/mp4") : "image/jpeg";
+    const out = await api("media_add", {ref, mime, data});
+    t.remove();
+    if (out.error) { report("server"); toast(out.error); return false; }
+    if (!quiet) { S.goal = out.goal; renderGoal(); toast("Added. A copy is in your Atlas chat."); haptic("ok"); }
+    return true;
+  } catch (e) { t.remove(); report("fail:" + stage); toast("That file couldn't be uploaded. You can send it in the Atlas chat instead."); return false; }
+}
+async function viewMedia(id) {
+  const m = S.goal.media.find((x) => String(x.id) === String(id)); if (!m) return;
+  const v = document.createElement("div"); v.className = "viewer"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", m.kind);
+  v.innerHTML = `<button class="icon-btn" aria-label="Close">${icon("close")}</button><div class="muted" style="color:#fff">Loading…</div>`;
+  v.onclick = (e) => { if (e.target.closest("button") || e.target === v) v.remove(); };
+  document.body.appendChild(v);
+  try {
+    const res = await fetch(m.url); if (!res.ok) throw 0;
+    const src = URL.createObjectURL(await res.blob());
+    v.lastChild.remove();
+    const el = document.createElement(m.kind === "video" ? "video" : "img"); el.src = src;
+    if (m.kind === "video") { el.controls = true; el.playsInline = true; el.autoplay = true; }
+    v.appendChild(el);
+  } catch (e) { v.lastChild.textContent = m.kind === "video" ? "This video is too large to play here. It's in your Atlas chat." : "This photo couldn't be loaded."; }
+}
+
+// ---------- sheets ----------
+function sheet(html) {
+  $layer.innerHTML = `<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-h"><div class="grab" aria-hidden="true"></div>${html}</div></div>`;
+  if (tg) tg.BackButton.show();
+}
+function closeSheet() { $layer.innerHTML = ""; $layer.onclick = null; if (tg && !stack.length) tg.BackButton.hide(); }
+function sheetInput(title, label, placeholder, kind, onSave) {
+  sheet(`<div class="row" style="justify-content:space-between"><h1 id="sh-h" style="font-size:22px">${esc(title)}</h1>
+      <button class="icon-btn" style="box-shadow:none;background:var(--soft)" aria-label="Close" data-act="close">${icon("close")}</button></div>
+    <div class="col" style="gap:8px"><label class="l" for="sh-in">${esc(label)}</label><input id="sh-in" class="field" ${kind === "url" ? 'inputmode="url"' : ""} maxlength="${kind === "url" ? 400 : 120}" placeholder="${esc(placeholder)}"></div>
+    ${kind === "url" ? `<div class="col" style="gap:8px"><label class="l" for="sh-in2">Title <span class="muted" style="font-weight:600">(optional)</span></label><input id="sh-in2" class="field" maxlength="80"></div>` : ""}
+    <button class="primary" data-act="sh-save">${icon("check")}Save</button>`);
+  setTimeout(() => { const i = document.getElementById("sh-in"); i && i.focus(); }, 60);
+  $layer.onclick = async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) { if (e.target.classList.contains("sheet-bg")) closeSheet(); return; }
+    if (b.dataset.act === "close") return closeSheet();
+    if (b.dataset.act === "sh-save") { const v = document.getElementById("sh-in").value.trim(), v2 = (document.getElementById("sh-in2") || {}).value || ""; if (v) onSave(v, v2); }
+  };
+}
+
+// ---------- the bottom bar ----------
+function setBar(html) {
+  let bar = document.getElementById("bar");
+  if (!html) { bar && bar.remove(); return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "bar"; bar.className = "bar"; document.body.appendChild(bar); }
+  bar.innerHTML = html;
+}
+function viewError(out) {
+  $app.className = "wrap";
+  $app.innerHTML = `<div class="empty" style="padding-top:80px">${icon(out.auth === false ? "lock" : "cloud_off", 48, "color:#E2B48C")}<h2>${esc(out.error)}</h2>
+    ${out.auth === false ? "" : `<button class="secondary" style="flex:none;padding:0 24px" data-act="retry">Try again</button>`}</div>`;
+  setBar("");
+}
+
+// ---------- one click handler for everything ----------
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("#layer")) return;
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, d = S.draft, g = S.goal;
+  switch (a) {
+    case "tab": S.tab = b.dataset.k; haptic(); return renderHome();
+    case "new": return go("new");
+    case "open": return go("goal", b.dataset.ref);
+    case "home": stack = []; current = null; return go("home", null, false);
+    case "retry": return VIEWS[current.view](current.arg);
+    case "edit": return go("edit");
+    case "log": return sheetLog();
+    case "yes": { const out = await act("log", {ref: g.ref, done: true}); if (out) afterChange(out, "Marked as done"); return; }
+    case "ms": { const done = b.getAttribute("aria-pressed") !== "true"; haptic(); const out = await act("milestone", {ref: g.ref, id: Number(b.dataset.id), done}); if (out) afterChange(out, done ? "Milestone done 🎉" : ""); return; }
+    case "ms-add": return sheetInput("Add a milestone", "Milestone", "e.g. Book the IELTS exam", "text", async (v) => { const out = await act("milestone_add", {ref: g.ref, title: v}); if (out) afterChange(out, "Milestone added"); });
+    case "link-add": return sheetInput("Add a link", "Link", "https://", "url", async (v, t) => { const out = await act("link_add", {ref: g.ref, url: v, title: t}); if (out) afterChange(out, "Link saved"); });
+    case "link": { const u = b.dataset.url; if (/^https?:\/\//i.test(u)) { try { tg.openLink(u); } catch (er) { window.open(u, "_blank", "noopener"); } } return; }
+    case "pick": return pick("goal");
+    case "view": return viewMedia(b.dataset.id);
+    // new goal
+    case "area": d.category = b.dataset.n; d.icon = b.dataset.i; d.custom = false; haptic(); return renderNew();
+    case "custom": d.custom = true; d.category = ""; d.icon = CUSTOM_ICONS[0]; renderNew(); return document.getElementById("cname").focus();
+    case "cicon": d.icon = b.dataset.i; return renderNew();
+    case "kind": d.kind = b.dataset.k; return renderNew();
+    case "ms-push": return pushMilestone();
+    case "ms-del": d.milestones.splice(Number(b.dataset.i), 1); return renderNew();
+    case "link-push": return pushLink();
+    case "link-del-new": d.links.splice(Number(b.dataset.i), 1); return renderNew();
+    case "pick-new": return pick("new");
+    case "file-del": d.files.splice(Number(b.dataset.i), 1); return renderNew();
+    case "checkin": d.checkin = b.dataset.k; return renderNew();
+    case "pday": { const k = b.dataset.k, i = d.plan_days.indexOf(k); i < 0 ? d.plan_days.push(k) : d.plan_days.splice(i, 1);
+      d.plan_time = (document.getElementById("ptime") || {}).value || d.plan_time; if (d.plan_days.length && !d.plan_time) d.plan_time = "07:00"; return renderNew(); }
+    case "e-pday": { const days = g.plan_days_list || (g.plan_days || "").split(",").filter(Boolean), k = b.dataset.k, i = days.indexOf(k);
+      i < 0 ? days.push(k) : days.splice(i, 1); g.plan_days_list = days; g.plan_time = (document.getElementById("e-ptime") || {}).value || g.plan_time || "07:00"; return viewEdit(); }
+    case "suggest": return suggestMilestones(b);
+    case "share": d.shared = !d.shared; return renderNew();
+    case "next": if (d.step === 3 && d.kind === "milestones" && !d.milestones.length) { const v = document.getElementById("ms").value.trim(); if (v) d.milestones.push({title: v, due: ""}); else return toast("Add at least one milestone."); }
+      d.step++; window.scrollTo(0, 0); return renderNew();
+    case "prev": d.step--; return renderNew();
+    case "create": return createGoal();
+    // edit
+    case "e-checkin": g.checkin = b.dataset.k; return viewEdit();
+    case "e-media": return sheetMedia(Number(b.dataset.id));
+    case "e-link-del": { const out = await act("link_del", {ref: g.ref, id: Number(b.dataset.id)}); if (out) { S.goal = out.goal; viewEdit(); } return; }
+    case "e-ms-del": { const out = await act("milestone_del", {ref: g.ref, id: Number(b.dataset.id)}); if (out) { S.goal = out.goal; viewEdit(); } return; }
+    case "complete": case "reopen": { const out = await act("complete", {ref: g.ref, done: a === "complete"}); if (out) { S.goal = out.goal; S.home = null; back(); toast(a === "complete" ? "Marked as achieved 🎉" : "Reopened"); } return; }
+    case "delete": return sheetConfirmDelete();
+    case "e-save": {
+      const val = (id) => (document.getElementById(id) || {}).value;
+      const days = g.plan_days_list || (g.plan_days || "").split(",").filter(Boolean), time = val("e-ptime") || "";
+      const p = {ref: g.ref, description: val("e-desc"), deadline: val("e-deadline"), checkin: g.checkin,
+        plan_days: time ? days.join(",") : "", plan_time: days.length ? time : ""};
+      if (!g.shared) { p.title = val("e-title"); if (g.kind === "number") { p.target = Number(val("e-target")) || 0; p.unit = val("e-unit"); } }
+      const out = await act("update", p); if (out) { S.goal = out.goal; back(); toast("Saved"); }
+      return;
+    }
+  }
+});
+function sheetMedia(id) {
+  sheet(`<h1 id="sh-h" style="font-size:22px">Photo or video</h1>
+    <button class="secondary" style="flex:none" data-act="m-cover">${icon("wallpaper", 20)}Use as cover</button>
+    <button class="secondary" style="flex:none;color:#9A3412" data-act="m-del">${icon("delete", 20)}Remove from this goal</button>
+    <div class="muted" style="font-size:13px;text-align:center">Removing keeps the copy in your Atlas chat.</div>`);
+  $layer.onclick = async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) { if (e.target.classList.contains("sheet-bg")) closeSheet(); return; }
+    const out = await act(b.dataset.act === "m-cover" ? "cover" : "media_del", {ref: S.goal.ref, id});
+    if (out) { S.goal = out.goal; closeSheet(); viewEdit(); }
+  };
+}
+function sheetConfirmDelete() {
+  const shared = S.goal.ref.startsWith("s:");
+  sheet(`<h1 id="sh-h" style="font-size:22px">${shared ? "Remove this shared goal?" : "Delete this goal?"}</h1><p style="margin:0;color:var(--body)">${shared
+      ? `Your partner gets a message to approve. Once they say yes, “${esc(S.goal.title)}” is removed for both of you.`
+      : `“${esc(S.goal.title)}” and its milestones, links and progress log will be removed. Photos stay in your Atlas chat.`}</p>
+    <button class="primary" style="background:#9A3412" data-act="d-yes">${shared ? "Ask to remove" : "Delete goal"}</button><button class="secondary" style="flex:none" data-act="close">Keep it</button>`);
+  $layer.onclick = async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) { if (e.target.classList.contains("sheet-bg")) closeSheet(); return; }
+    if (b.dataset.act === "close") return closeSheet();
+    const out = await act("delete", {ref: S.goal.ref});
+    if (out && out.message) { closeSheet(); toast(out.message); return; }
+    if (out) { closeSheet(); stack = []; current = null; go("home", null, false); toast("Goal deleted"); }
+  };
+}
+
+const VIEWS = {home: viewHome, goal: viewGoal, new: async () => { if (!S.home) { const h = await api("home"); if (!h.error) S.home = h; } viewNew(); },
+  approval: viewApproval, done: viewDone, edit: viewEdit};
+
+// ---------- start ----------
+(function start() {
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("#FFF7EE"); tg.setBackgroundColor("#FFF7EE"); tg.setBottomBarColor && tg.setBottomBarColor("#FFF7EE"); } catch (e) {}
+    tg.BackButton.onClick(back);
+  }
+  const open = new URLSearchParams(location.search).get("open") || (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "home";
+  if (/^[ps]:\d+$/.test(open)) { stack = [{view: "home"}]; go("goal", open, false); if (tg) tg.BackButton.show(); }
+  else if (open === "new") { stack = [{view: "home"}]; go("new", null, false); if (tg) tg.BackButton.show(); }
+  else if (open === "draft") {
+    stack = [{view: "home"}]; current = {view: "new"}; if (tg) tg.BackButton.show();
+    Promise.all([api("home"), api("draft")]).then(([h, x]) => {
+      if (!h.error) S.home = h;
+      S.draft = x.draft ? fromDraft(x.draft) : newDraft();
+      if (x.error) toast(x.error);
+      renderNew();
+    });
+  }
+  else go("home", null, false);
+})();
+</script>
+</body>
+</html>

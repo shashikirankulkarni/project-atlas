@@ -1,0 +1,27 @@
+{
+  "name": "atlas-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // The Goals Mini App is one HTML file, bundled into the Worker as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
+  // Raise to replace every phone link (iPhone Shortcuts) at once. See RUNBOOK.md, "Phone links".
+  "vars": { "PHONE_LINK_VERSION": "1" },
+  "durable_objects": {
+    "bindings": [{ "name": "PERSON", "class_name": "Person", "script_name": "atlas-core" }]
+  },
+  "env": {
+    "staging": {
+      "name": "atlas-gateway-staging",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "PHONE_LINK_VERSION": "1" },
+      "durable_objects": {
+        "bindings": [{ "name": "PERSON", "class_name": "Person", "script_name": "atlas-core-staging" }]
+      }
+    }
+  }
+}

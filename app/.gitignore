@@ -1,0 +1,8 @@
+node_modules
+.wrangler
+.venv
+.venv-workers
+python_modules
+.app.json
+__pycache__
+.app.*.json

@@ -1,0 +1,9 @@
+node_modules
+.wrangler
+.venv
+.venv-workers
+python_modules
+.lab.json
+results
+__pycache__
+voice-in

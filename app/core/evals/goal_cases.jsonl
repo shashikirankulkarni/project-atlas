@@ -1,0 +1,54 @@
+{"id": "run-basic", "say": "ran 5 km this morning", "expect": [{"log": "p:1", "amount": 5}]}
+{"id": "run-10k", "say": "did a 10k run today", "expect": [{"log": "p:1", "amount": 10}]}
+{"id": "run-decimal", "say": "jogged 3.5 km", "expect": [{"log": "p:1", "amount": 3.5}]}
+{"id": "run-8k", "say": "ran 8k", "expect": [{"log": "p:1", "amount": 8}]}
+{"id": "run-half", "say": "half marathon done today!", "expect": [{"log": "p:1", "amount": 21.1}]}
+{"id": "run-hinglish", "say": "aaj 4 km run kiya", "expect": [{"log": "p:1", "amount": 4}]}
+{"id": "save-20k", "say": "put 20k into savings", "expect": [{"log": "p:2", "amount": 20000}]}
+{"id": "save-rupee", "say": "transferred ₹5,000 to my savings account", "expect": [{"log": "p:2", "amount": 5000}]}
+{"id": "save-words", "say": "added 10000 rupees to the savings goal", "expect": [{"log": "p:2", "amount": 10000}]}
+{"id": "save-2.5k", "say": "deposited 2.5k in savings", "expect": [{"log": "p:2", "amount": 2500}]}
+{"id": "save-50k", "say": "₹50k saved this month", "expect": [{"log": "p:2", "amount": 50000}]}
+{"id": "book-one", "say": "finished another book", "expect": [{"log": "p:3", "amount": 1}]}
+{"id": "book-named", "say": "completed Atomic Habits", "expect": [{"log": "p:3", "amount": 1}]}
+{"id": "book-two", "say": "read 2 books this week", "expect": [{"log": "p:3", "amount": 2}]}
+{"id": "book-three", "say": "finished 3 books", "expect": [{"log": "p:3", "amount": 3}]}
+{"id": "study-mins", "say": "studied for 90 minutes", "expect": [{"log": "p:6", "amount": 1.5}]}
+{"id": "study-hours", "say": "2 hours of study done", "expect": [{"log": "p:6", "amount": 2}]}
+{"id": "study-30", "say": "30 mins study", "expect": [{"log": "p:6", "amount": 0.5}]}
+{"id": "study-hinglish", "say": "aaj 1 ghanta padhai ki", "expect": [{"log": "p:6", "amount": 1}]}
+{"id": "two-goals", "say": "ran 5 km and studied 1 hour", "expect": [{"log": "p:1", "amount": 5}, {"log": "p:6", "amount": 1}]}
+{"id": "ms-ielts", "say": "booked my IELTS exam", "expect": [{"milestone": "p:4", "title": "Book the IELTS exam"}]}
+{"id": "ms-ielts-slot", "say": "IELTS slot booked for March", "expect": [{"milestone": "p:4", "title": "Book the IELTS exam"}]}
+{"id": "ms-cv", "say": "CV is updated finally", "expect": [{"milestone": "p:4", "title": "Update CV"}]}
+{"id": "ms-resume", "say": "updated my resume", "expect": [{"milestone": "p:4", "title": "Update CV"}]}
+{"id": "ms-apply", "say": "applied to 20 companies", "expect": [{"milestone": "p:4", "title": "Apply to 20 companies"}]}
+{"id": "ms-offer", "say": "got the job offer!!", "expect": [{"milestone": "p:4", "title": "Get a job offer"}]}
+{"id": "ms-module1", "say": "finished module 1 of the AI course", "expect": [{"milestone": "p:5", "title": "Module 1: Python basics"}]}
+{"id": "ms-stats", "say": "done with the statistics module", "expect": [{"milestone": "p:5", "title": "Module 2: Statistics"}]}
+{"id": "ms-rag", "say": "built my RAG project", "expect": [{"milestone": "p:5", "title": "Build the RAG project"}]}
+{"id": "ms-two", "say": "IELTS booked and CV updated", "expect": [{"milestone": "p:4", "title": "Book the IELTS exam"}, {"milestone": "p:4", "title": "Update CV"}]}
+{"id": "yes-aws", "say": "passed the cloud certification exam!", "expect": [{"done": "p:7"}]}
+{"id": "task-mixed", "say": "called the electrician and ran 3 km", "expect": [{"task": "Call the electrician"}, {"log": "p:1", "amount": 3}]}
+{"id": "no-future", "say": "I will run tomorrow", "expect": []}
+{"id": "no-plan", "say": "planning to save 10k next month", "expect": []}
+{"id": "no-sarcasm", "say": "yeah right, I totally ran 10 km today 🙄", "expect": []}
+{"id": "no-question", "say": "how much have I saved so far?", "expect": []}
+{"id": "no-advice", "say": "should I book IELTS this week?", "expect": []}
+{"id": "no-friend", "say": "my friend ran 10 km today", "expect": []}
+{"id": "no-negative", "say": "didn't run today", "expect": []}
+{"id": "no-forwarded", "say": "Your IELTS test booking is confirmed for 14 March.", "forwarded": true, "expect": []}
+{"id": "ask-run", "say": "I went for a run", "expect": "ask"}
+{"id": "ask-save", "say": "saved some money today", "expect": "ask"}
+{"id": "ask-study", "say": "did some studying", "expect": "ask"}
+{"id": "rep-birthday", "say": "remind me every year on 15 March, it's my sister's birthday", "expect": [{"repeat": "yearly"}]}
+{"id": "rep-bill", "say": "electricity bill is due on 12 Jan and then every month, remind me", "expect": [{"repeat": "monthly"}]}
+{"id": "rep-insurance", "say": "car insurance renews on 3 June every year, remind me a week before", "expect": [{"repeat": "yearly", "notice": 7}]}
+{"id": "rep-none", "say": "remind me to call the plumber tomorrow at 10", "expect": []}
+{"id": "thread-unwell", "say": "my mother has had a fever since morning", "expect": [{"thread": "check_in"}]}
+{"id": "thread-promise", "say": "I told Ravi I'd send him the deck tomorrow", "expect": [{"thread": "promise"}]}
+{"id": "thread-none", "say": "what's the time?", "expect": [], "no_thread": true}
+{"id": "multi-three", "say": "add buy milk, ran 3 km and studied 1 hour", "expect": [{"task": "Buy milk"}, {"log": "p:1", "amount": 3}, {"log": "p:6", "amount": 1}]}
+{"id": "multi-tasks-run", "say": "add call the bank and pay rent, also did a 5k today", "expect": [{"task": "Call the bank"}, {"task": "Pay rent"}, {"log": "p:1", "amount": 5}]}
+{"id": "multi-question", "say": "ran 4 km, and how far am I on my running goal?", "expect": [{"log": "p:1", "amount": 4}]}
+{"id": "web-no-change", "say": "what is the IELTS exam fee in India right now?", "expect": []}
