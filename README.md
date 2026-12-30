@@ -48,6 +48,7 @@ Engineered as a production system:
 - [Getting started](#getting-started)
 - [Testing](#testing)
 - [Security and privacy](#security-and-privacy)
+- [License](#license)
 
 ## Features
 
@@ -244,3 +245,7 @@ CI runs all suites on every push. The live model evaluation (`npm run lab`) runs
 - Users can export or permanently delete their data at any time.
 
 Reporting vulnerabilities is covered in [SECURITY.md](SECURITY.md).
+
+## License
+
+Released under the [MIT License](LICENSE). Vendor logos in the diagrams belong to their owners and are used only to identify the services Atlas uses.
