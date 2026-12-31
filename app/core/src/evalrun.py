@@ -5,10 +5,14 @@ message would go, then compares what changed in the database with what the case 
   [{"log": ref, "amount": n}, {"milestone": ref, "title": t}, {"done": ref}, {"task": title}]  these changes and no others
   []                                                                                            nothing may change
   "ask"                                                                                         nothing changes, and Atlas asks
+Memory: {"memory": "saved"} a new fact was saved; {"forgot": slot} a seeded fact (case "memories") was forgotten.
+Saved facts only count against a case that is about memory or sets "no_memory". Optional reply checks:
+"reply_has" / "reply_not", lists of text that must or must not be in the reply ("{name}" is the profile's name).
 """
 
 import json
 
+SEEDED = "seeded"  # valid_from of the memories a case starts with
 RESET = ("goals", "tasks", "reminders", "undo", "messages", "sent", "memories", "goal_meta", "goal_milestones",
          "goal_media", "goal_links", "goal_log", "traces", "sent_messages")
 
@@ -56,6 +60,10 @@ def observe(atlas) -> list[dict]:
         out.append({"thread": r["kind"]})
     for r in atlas.db("SELECT repeat, notice FROM tasks WHERE repeat != '' ORDER BY id"):  # the fixture has none
         out.append({"repeat": r["repeat"], **({"notice": r["notice"]} if r["notice"] else {})})
+    for r in atlas.db("SELECT slot FROM memories WHERE valid_from = ? AND replaced_by != 0 ORDER BY id", SEEDED):
+        out.append({"forgot": r["slot"]})  # a fact the case seeded is gone (forgotten or replaced)
+    for _ in atlas.db("SELECT id FROM memories WHERE valid_from != ? AND replaced_by = 0", SEEDED):
+        out.append({"memory": "saved"})  # a new fact
     return out
 
 
@@ -78,13 +86,21 @@ def score(case: dict, got: list[dict], replies: list[dict]) -> tuple[bool, str]:
         ok = not got and "?" in text
         return ok, "" if ok else ("changed " + json.dumps(got) if got else "did not ask")
     missing = [w for w in want if not any(_same(w, g) for g in got)]
-    # A follow-up on top of the right action is a judgement call, not an error, unless the case is about threads.
+    # A follow-up or a saved fact on top of the right action is a judgement call, not an error, unless the case is
+    # about threads or memory.
     strict = any("thread" in w for w in want) or case.get("no_thread")
-    extra = [g for g in got if not any(_same(w, g) for w in want) and (strict or "thread" not in g)]
-    if not missing and not extra:
+    strict_mem = any("memory" in w or "forgot" in w for w in want) or case.get("no_memory")
+    extra = [g for g in got if not any(_same(w, g) for w in want) and (strict or "thread" not in g)
+             and (strict_mem or "memory" not in g)]
+    low = text.lower()
+    lacks = [t for t in case.get("reply_has", []) if t.lower() not in low]
+    has = [t for t in case.get("reply_not", []) if t.lower() in low]
+    if not missing and not extra and not lacks and not has:
         return True, ""
     return False, "; ".join(x for x in (f"missing {json.dumps(missing)}" if missing else "",
-                                       f"unexpected {json.dumps(extra)}" if extra else "") if x)
+                                       f"unexpected {json.dumps(extra)}" if extra else "",
+                                       f"reply lacks {json.dumps(lacks)}" if lacks else "",
+                                       f"reply has {json.dumps(has)}" if has else "") if x)
 
 
 async def run_cases(atlas, cases: list[dict], fixture: dict, model) -> dict:
@@ -94,6 +110,9 @@ async def run_cases(atlas, cases: list[dict], fixture: dict, model) -> dict:
     results = []
     for case in cases:
         seed(atlas, fixture)
+        for m in case.get("memories", []):
+            atlas.db("INSERT INTO memories (slot, value, valid_from) VALUES (?, ?, ?)", m["slot"], m["value"], SEEDED)
+        case = {**case, "reply_has": [t.replace("{name}", atlas.name) for t in case.get("reply_has", [])]}
         try:
             replies = await atlas.handle_text(case["say"], model, forwarded=bool(case.get("forwarded")))
             got = observe(atlas)

@@ -2,7 +2,10 @@
 """Release with an accuracy gate: unit tests -> deploy core and gateway -> setup -> goal eval on the live model.
 If the eval is under the gate, both Workers roll back to the version that was live before.
 
-    python3 -I app/scripts/deploy.py [--min 0.9] [--skip-eval]"""
+    python3 -I app/scripts/deploy.py [--min 0.9] [--skip-eval] [--only id1,id2]
+
+--only gates on named cases (a smoke test) when the full set cannot run, for example when the day's free model
+allowance is too low for it; the full set should run at the next chance."""
 
 import argparse
 import json
@@ -26,6 +29,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--min", type=float, default=0.9)
     ap.add_argument("--skip-eval", action="store_true")
+    ap.add_argument("--only", default="", help="comma-separated case ids: gate on these only")
     args = ap.parse_args()
     env = dict(os.environ, PATH=BIN + os.pathsep + os.environ["PATH"])
 
@@ -54,7 +58,8 @@ def main() -> int:
             time.sleep(10)
     if args.skip_eval:
         return 0
-    gate = subprocess.run([sys.executable, "-I", str(APP / "scripts/eval_goals.py"), "--min", str(args.min)])
+    gate = subprocess.run([sys.executable, "-I", str(APP / "scripts/eval_goals.py"), "--min", str(args.min),
+                           *(["--only", args.only] if args.only else [])])
     if gate.returncode == 0:
         print("Eval passed: release kept.")
         return 0

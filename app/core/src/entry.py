@@ -16,12 +16,15 @@ from js import Blob, FormData, Object, fetch
 from pyodide.ffi import to_js
 from workers import DurableObject, Response, WorkerEntrypoint
 
-from atlas import DEFAULT_VOICE, IST, MODELS, TTS_BACKUP_MODEL, TTS_BACKUP_VOICE, TTS_MODEL, TTS_NEURONS_PER_CHAR, VOICES, Atlas, to_utc_ms
+from atlas import DEFAULT_VOICE, IST, MODELS, TTS_BACKUP_MODEL, TTS_BACKUP_VOICE, TTS_MODEL, TTS_NEURONS_PER_CHAR, VOICES, Atlas, is_quota_error, to_utc_ms
 from audio import chunks, join_wavs, speakable
 from fmt import to_html, to_plain
 from goalbook import verify_init_data
 from goalsapp import GoalsApp, household_book, json_or_error
 from household import Household
+
+VOICE_PAUSED = ("I can't listen to voice notes right now: Cloudflare's free speech-to-text allowance is paused "
+                "(it resets at 5:30 am). Please type it instead, and I'll reply as usual.")
 
 MEDIA_MAX_BYTES = 15 * 1024 * 1024  # what the Mini App accepts per photo or video
 SERVE_MAX_BYTES = 20 * 1024 * 1024  # Telegram's limit for bots downloading a file
@@ -835,8 +838,8 @@ class Person(DurableObject):
         if seconds > 90:
             await self.send({"text": "That note is over 90 seconds. Could you send a shorter one, or type it?"})
             return ""
-        if self.atlas.pick_model() is None:
-            await self.send({"text": "My AI allowance for today is used up (resets 5:30 am), so I can't listen right now. Typing /today still works."})
+        if self.atlas.pick_model() is None or self.atlas.ai_blocked():  # speech-to-text runs only on Workers AI
+            await self.send({"text": VOICE_PAUSED})
             return ""
         await self.tg("sendChatAction", {"chat_id": self.atlas.get("chat_id"), "action": "typing"})
         info = await self.tg("getFile", {"file_id": voice["file_id"]})
@@ -846,7 +849,16 @@ class Person(DurableObject):
             return ""
         res = await fetch(f"https://api.telegram.org/file/bot{self.env.TELEGRAM_TOKEN}/{path}")
         audio = (await res.arrayBuffer()).to_bytes()
-        out = await self.env.AI.run("@cf/openai/whisper-large-v3-turbo", js({"audio": base64.b64encode(audio).decode(), "language": "en"}))
+        try:
+            out = await self.env.AI.run("@cf/openai/whisper-large-v3-turbo", js({"audio": base64.b64encode(audio).decode(), "language": "en"}))
+        except Exception as e:  # never the generic "something went wrong" for a voice note
+            print(json.dumps({"event": "error", "where": "whisper", "type": type(e).__name__, "message": str(e)[:200]}))
+            if is_quota_error(e):
+                self.atlas.ai_block()
+                await self.send({"text": VOICE_PAUSED})
+            else:
+                await self.send({"text": "I couldn't listen to that voice note just now. Please try again, or type it."})
+            return ""
         heard = (out.to_py() if hasattr(out, "to_py") else out).get("text", "").strip()
         self.atlas.spend_neurons(max(seconds, 1) / 60 * 46.63)
         if not heard:

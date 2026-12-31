@@ -146,6 +146,33 @@ class EntryTest(unittest.TestCase):
         self.assertTrue(any("add milk" in t for t in texts))
         self.assertTrue(any("Milk" in t for t in texts[-1:]))
 
+    def voice_note(self, n=7):
+        fr.NET.on("/getFile", lambda u, o: fr.FakeResponse(200, {"ok": True, "result": {"file_path": "voice/1.oga"}}))
+        fr.NET.on("/file/bot", lambda u, o: fr.FakeResponse(200, b"OggS"))
+        raw = json.dumps({"update_id": n, "message": {"message_id": n, "from": {"id": 1, "first_name": "Sam"},
+                                                      "chat": {"id": 1, "type": "private"}, "voice": {"file_id": "f", "duration": 11}}})
+        fr.run(self.p.enqueue(raw))
+        fr.run(self.p.alarm())
+        return [m["text"] for m in self.sent()]
+
+    def test_voice_note_when_cloudflare_refuses_says_so_and_pauses(self):
+        # 31 Dec: Whisper failed with 4006 and the person got "Something went wrong on my side"
+        self.env.AI.queue(RuntimeError("4006: you have used up your daily free allocation of 10,000 neurons"))
+        texts = self.voice_note()
+        self.assertIn("can't listen to voice notes right now", texts[-1])
+        self.assertFalse(any("Something went wrong" in t for t in texts))
+        self.assertTrue(self.p.atlas.ai_blocked())
+        calls = len(self.env.AI.calls)
+        texts = self.voice_note(n=8)  # while paused: no Whisper call at all, same clear message
+        self.assertEqual(len(self.env.AI.calls), calls)
+        self.assertIn("can't listen to voice notes right now", texts[-1])
+
+    def test_voice_note_other_whisper_error_is_clear(self):
+        self.env.AI.queue(RuntimeError("network reset"))
+        texts = self.voice_note()
+        self.assertIn("couldn't listen to that voice note", texts[-1])
+        self.assertFalse(self.p.atlas.ai_blocked())
+
     def test_household_shared_goal_reaches_the_partner(self):
         partner = self.env.PERSON.get("user-2")
         partner.atlas.clock = self.p.atlas.clock

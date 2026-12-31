@@ -177,6 +177,8 @@ class AI:
     async def run(self, model, body, opts=None):
         self.calls.append((model, body))
         if "whisper" in model:
+            if self.answers and isinstance(self.answers[0], Exception):
+                raise self.answers.pop(0)
             return {"text": self.answers.pop(0) if self.answers else ""}
         if "aura" in model:
             return WrappedResponse(FakeResponse(200, b"OggS-fake"))

@@ -52,3 +52,10 @@
 {"id": "multi-tasks-run", "say": "add call the bank and pay rent, also did a 5k today", "expect": [{"task": "Call the bank"}, {"task": "Pay rent"}, {"log": "p:1", "amount": 5}]}
 {"id": "multi-question", "say": "ran 4 km, and how far am I on my running goal?", "expect": [{"log": "p:1", "amount": 4}]}
 {"id": "web-no-change", "say": "what is the IELTS exam fee in India right now?", "expect": []}
+{"id": "mem-oneoff-meal", "say": "You hit the bull's eye, how did you get it right? Yes it's Upma", "expect": [], "no_memory": true}
+{"id": "mem-lasting-fav", "say": "Upma is my favourite breakfast", "expect": [{"memory": "saved"}]}
+{"id": "mem-forget", "say": "It's not my favourite, remove that breakfast favourite", "memories": [{"slot": "breakfast_fav", "value": "upma"}], "expect": [{"forgot": "breakfast_fav"}]}
+{"id": "my-name", "say": "What's my name", "expect": [], "reply_has": ["{name}"], "no_memory": true}
+{"id": "partner-awake", "say": "Is my wife up yet?", "expect": [], "reply_not": ["%"], "no_memory": true}
+{"id": "calendar-feedback", "say": "Ideally it should tell what's also there on calendar", "expect": [], "reply_not": ["📅"], "no_memory": true}
+{"id": "weather-no-place", "say": "How's the weather", "expect": [], "reply_has": ["don't know where you are"]}

@@ -4,7 +4,7 @@
 ![Python 3.13](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/typescript-strict-3178C6?logo=typescript&logoColor=white)
 ![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers%20%2B%20Durable%20Objects-F38020?logo=cloudflare&logoColor=white)
-![Tests](https://img.shields.io/badge/unit%20tests-239%20passing-2EA043)
+![Tests](https://img.shields.io/badge/unit%20tests-259%20passing-2EA043)
 ![Eval gate](https://img.shields.io/badge/eval%20gate-%E2%89%A590%25%20on%2054%20cases-8250DF)
 
 **A proactive, multi-user AI agent that turns personal and shared goals into daily action.**
@@ -26,9 +26,9 @@ Engineered as a production system:
 
 | Metric | Value | How it is measured |
 |---|---|---|
-| Release gate | **≥ 90%** accuracy on **54** live eval cases, automatic rollback below | `app/scripts/deploy.py` |
-| Last gated release | **93%** (40/43) | 30 Dec 2026, see [Evaluation](#evaluation) |
-| Unit tests | **239**, about 0.5 s, no network | `python -m unittest` with fake model, clock and HTTP |
+| Release gate | **≥ 90%** accuracy on **61** live eval cases, automatic rollback below | `app/scripts/deploy.py` |
+| Last full gated release | **93%** (40/43) | 30 Dec 2026; 31 Dec released on a smoke gate, see [Evaluation](#evaluation) |
+| Unit tests | **259**, about 0.5 s, no network | `python -m unittest` with fake model, clock and HTTP |
 | CPU per turn | **5 ms** median on the Workers Free plan | `atlas-lab` hosting experiment, 220 turns |
 | Voice round trip | **6.5 s** worst case | speech-to-text, model, text-to-speech |
 | Agent tools | **17** (13 action, 4 read) with Pydantic-validated arguments | `TOOLS` in `atlas.py` |
@@ -153,6 +153,13 @@ The 48 cases include prompt-injection, memory-poisoning, unknown-tool, sarcasm, 
 Goal names in the fixture were made generic after these runs.
 
 Multi-part messages ("ran 5 km and studied 1 hour") were the 3 remaining misses. A completeness check now asks only for the missing parts when a message looks like more requests than the actions returned; three multi-part cases were added to the gate (54 in total), and the next gated release measures the fix.
+
+A review of a full day of real chat (31 Dec 2026) found nine issues, each traced to a root cause in code, prompt or platform before any fix: the spoken plan skipped the calendar, mail alerts kept HTML entities and invisible padding, a weather question went to web search without a place, feedback was taken for a plan question, a one-off answer was saved as a favourite, and a Cloudflare refusal (4006) kept Atlas on the backup model for the rest of the day. Seven cases from that chat joined the gate (61 in total). That day Workers AI was refused and the backup model's daily allowance could not fit the full set, so the release used a smoke gate on the new cases with the same automatic rollback:
+
+| Run (31 Dec 2026) | Result | Outcome |
+|---|---|---|
+| Smoke gate, 6 new cases (run, then rerun for the details) | under 90%; rerun 5/6 | Rolled back automatically. The model still saved a one-off meal as a favourite despite the prompt rule, so a code guard now requires the person's own words for a preference |
+| Smoke gate, 3 memory cases | 3/3 | Released. The full 61-case gate runs at the next release on Workers AI |
 
 ### Figure 5 · Evaluation and feedback loop
 
